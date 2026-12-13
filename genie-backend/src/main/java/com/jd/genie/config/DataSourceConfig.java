@@ -11,14 +11,8 @@ public class DataSourceConfig {
 
   @Bean
   @Primary
-  @ConfigurationProperties(prefix = "spring.datasource") // H2 主库
-  public DataSource h2DataSource() {
-    return DataSourceBuilder.create().type(HikariDataSource.class).build();
-  }
-
-  @Bean(name = "mysqlDataSource")
-  @ConfigurationProperties(prefix = "spring.datasource-mysql") // MySQL 副库
-  public DataSource mysqlDataSource() {
+  @ConfigurationProperties(prefix = "spring.datasource") // MySQL 主数据源
+  public DataSource dataSource() {
     return DataSourceBuilder.create().type(HikariDataSource.class).build();
   }
 }

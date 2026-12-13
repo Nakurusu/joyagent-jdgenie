@@ -1,0 +1,56 @@
+version: '3.8'
+
+services:
+  # MySQL数据库
+  mysql:
+    image: mysql:8.0
+    container_name: genie-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: genie
+      MYSQL_USER: genie
+      MYSQL_PASSWORD: genie
+      TZ: Asia/Shanghai
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./genie-backend/src/main/resources/db/init_all.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - mysql-data:/var/lib/mysql
+    command: 
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-authentication-plugin=mysql_native_password
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - genie-network
+
+  # Genie后端服务（需要Dockerfile）
+  # backend:
+  #   build: ./genie-backend
+  #   container_name: genie-backend
+  #   restart: unless-stopped
+  #   ports:
+  #     - "8080:8080"
+  #   environment:
+  #     - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/genie?useUnicode=true&useSSL=false&serverTimezone=Asia/Shanghai
+  #     - SPRING_DATASOURCE_USERNAME=genie
+  #     - SPRING_DATASOURCE_PASSWORD=genie
+  #   depends_on:
+  #     mysql:
+  #       condition: service_healthy
+  #   networks:
+  #     - genie-network
+
+volumes:
+  mysql-data:
+    driver: local
+
+networks:
+  genie-network:
+    driver: bridge

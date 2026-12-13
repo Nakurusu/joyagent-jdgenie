@@ -4,29 +4,13 @@ spring:
   config:
     encoding: UTF-8
   datasource:
-    driver-class-name: org.h2.Driver
-    jdbc-url: jdbc:h2:mem:genie;MODE=MySQL;DATABASE_TO_UPPER=false;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE;
-    username: sa
-    password:
-  h2:
-    console:
-      enabled: true
-      path: /h2-console
-      settings:
-        trace: false
-        web-allow-others: false
-  sql:
-    init:
-      mode: embedded
-      schema-locations: classpath:db/schema.sql
-      data-locations: classpath:db/data.sql
-      encoding: UTF-8
-      continue-on-error: true
-  datasource-mysql:
     driver-class-name: com.mysql.cj.jdbc.Driver
     jdbc-url: jdbc:mysql://127.0.0.1:3306/genie?useUnicode=true&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
     username: genie
     password: genie
+  sql:
+    init:
+      mode: never
 mybatis-plus:
   mapper-locations: classpath:mapper/*.xml
   configuration:
@@ -317,37 +301,13 @@ Assistant：现在需要在上一步列举出的11、22、33、44、55、66、77
       port: 443
       apiKey: key
     db-config:
-      type: h2
-      host:
-      port: 0
+      type: mysql
+      host: 127.0.0.1
+      port: 3306
       schema: genie
-      username: sa
-      password:
-    model-list:
-      - name: 超市销售明细数据
-        id: t_qtpbgamccmrctthlurauclckq
-        type: table
-        content: sales_data
-        remark: 超市销售明细数据
-        business-prompt: order_date为日维度数据，如果统计月份要使用FORMATDATETIME(`order_date`, 'yyyy-MM')
-        ignore-fields:
-        default-recall-fields:
-        analyze-suggest-fields:
-        analyze-forbid-fields: row_id
-        sync-value-fields: customer_name,product_name
-        column-alias-map: '{"order_date":"销售日期,下单日期"}'
-      - name: 商品采购信息
-        id: t_uegarulwipfivhutcvyawaoex
-        type: sql
-        content: select  `order_date` as `采购日期`,product_id as `商品ID`,product_name as `商品名称`,category as `商品类型`,sub_category as `商品子类型` , quantity as `采购量` , sales as `采购总价格` from sales_data
-        remark: 包含商品采购日期，商品类型，商品子类型，采购数量量以及采购总价格等信息
-        business-prompt: 采购日期为日维度数据，如果统计月份要使用FORMATDATETIME(`采购日期`, 'yyyy-MM')
-        ignore-fields:
-        default-recall-fields:
-        analyze-suggest-fields:
-        analyze-forbid-fields:
-        sync-value-fields: 商品名称
-        column-alias-map: ''
+      username: genie
+      password: genie
+    model-list: []
 merge:
   routeAll: true 
   routeForce: false
